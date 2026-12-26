@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#f7f9fc;--grid:#dfe6f1;--ink:#13294b;--accent:#ff5f05;--card:#fff}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#0f1f3a;--grid:#1c3055;--ink:#e8eefa;--card:#15284a}}
+*{box-sizing:border-box}
+body{margin:0;font:18px/1.6 Barlow,Arial,sans-serif;color:var(--ink);background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+.wrap{max-width:860px;margin:auto;padding:0 20px}
+h1,h2,h3,nav,.btn{font-family:'Barlow Semi Condensed',Arial,sans-serif}
+h1{font-size:clamp(2.6rem,8vw,4.5rem);line-height:1;margin:0 0 16px}
+h2{margin-top:48px}
+a{color:inherit;text-decoration-color:var(--accent);text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--accent)}
+nav{display:flex;flex-wrap:wrap;gap:4px 22px;padding:18px 0;border-bottom:2px solid var(--ink);font-weight:600}
+nav a{text-decoration:none;border-bottom:3px solid transparent}
+nav a[aria-current]{border-color:var(--accent)}
+main{min-height:65vh;padding:40px 0}
+.hero{display:flex;flex-wrap:wrap;align-items:center;gap:24px}
+.hero>div{flex:1 1 420px}
+#gears{width:220px;max-width:100%;cursor:pointer}
+.list{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.item{display:block;background:var(--card);border:1.5px solid var(--ink);padding:18px;text-decoration:none;transition:box-shadow .15s,transform .15s}
+.item:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--accent)}
+.item h3{margin:0 0 4px}.item p{margin:0}
+img{max-width:100%;border:1.5px solid var(--ink)}
+.item img{width:100%;height:150px;object-fit:cover}
+.text{white-space:pre-line;max-width:65ch}
+.btn{display:inline-block;background:var(--ink);color:var(--paper);padding:8px 18px;text-decoration:none;font-weight:600}
+iframe{width:100%;height:80vh;border:1.5px solid var(--ink);margin-top:16px;background:#fff}
+footer{display:flex;flex-wrap:wrap;border:2px solid var(--ink);background:var(--card);margin-bottom:24px}
+footer span{flex:1;padding:8px 14px;border:1px solid var(--ink)}
+@media (prefers-reduced-motion:reduce){.item{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav></nav>
+  <main></main>
+  <footer></footer>
+</div>
+<script src="content.js"></script>
+<script>
+const NAMES = {'':'Home', resume:'Resume', extracurriculars:'Extracurriculars', academics:'Academics', personal:'Personal projects', contact:'Contact me'};
+const $ = s => document.querySelector(s);
+
+// Follow an address like extracurriculars/club-one/project-a
+function find(path){
+  const [section, ...ids] = path.split('/');
+  let list = SITE[section], item = null;
+  const trail = [[NAMES[section], section]];
+  for (const id of ids){
+    item = list && list.find(x => x.id === id);
+    if (!item) return null;
+    trail.push([item.title, trail.at(-1)[1] + '/' + id]);
+    list = item.children;
+  }
+  return {item, list, trail};
+}
+
+const cards = entries => `<div class="list">${entries.map(([x, path]) =>
+  `<a class="item" href="#${path}">${x.image ? `<img src="${x.image}" alt="">` : ''}<h3>${x.title}</h3><p>${x.summary || ''}</p></a>`).join('')}</div>`;
+
+function page(path){
+  if (!path){
+    const picks = SITE.featured.map(p => [find(p)?.item, p]).filter(e => e[0]);
+    return `<div class="hero"><div><h1>${SITE.name}</h1><p>${SITE.tagline}</p><p class="text">${SITE.about}</p></div>
+      <svg id="gears" viewBox="0 0 220 150" role="img" aria-label="Two meshing gears"></svg></div>
+      <h2>Featured projects</h2>${cards(picks)}`;
+  }
+  if (path === 'resume') return `<h1>Resume</h1><a class="btn" href="resume.pdf" download>Download PDF</a><iframe src="resume.pdf" title="Resume"></iframe>`;
+  if (path === 'contact'){
+    const c = SITE.contact;
+    return `<h1>Contact me</h1><p>Email: <a href="mailto:${c.email}">${c.email}</a></p>
+      <p><a href="${c.linkedin}">LinkedIn</a></p><p><a href="${c.github}">GitHub</a></p>`;
+  }
+  const found = find(path);
+  if (!found) return `<h1>Page not found</h1><p><a href="#">Go to the home page</a></p>`;
+  const {item, list, trail} = found;
+  const crumbs = trail.slice(0, -1).map(([t, p]) => `<a href="#${p}">${t}</a>`).join(' / ');
+  return `<p>${crumbs}</p><h1>${trail.at(-1)[0]}</h1>
+    ${item ? `<p>${item.summary || ''}</p><p class="text">${item.details || ''}</p>${item.image ? `<img src="${item.image}" alt="${item.title}">` : ''}` : ''}
+    ${list ? cards(list.map(x => [x, path + '/' + x.id])) : ''}`;
+}
+
+// Outline of a spur gear with n teeth (same tooth size on both, so they mesh)
+function gear(n, color){
+  const r = 4 * n, pts = [];
+  for (let i = 0; i < n; i++)
+    for (const [f, rad] of [[-.3, r-9], [-.15, r+7], [.15, r+7], [.3, r-9]]){
+      const a = (i + f) * 2 * Math.PI / n;
+      pts.push((rad * Math.cos(a)).toFixed(1) + ',' + (rad * Math.sin(a)).toFixed(1));
+    }
+  return `<polygon points="${pts.join(' ')}" fill="${color}"/><circle r="${r/4}" fill="var(--paper)"/>`;
+}
+
+let angle = 0, speed = .2;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function spin(){
+  const svg = $('#gears');
+  if (svg){
+    $('#big').setAttribute('transform', `translate(75 75) rotate(${angle})`);
+    $('#small').setAttribute('transform', `translate(179 75) rotate(${18 - angle * 1.6})`);
+  }
+  if (!still) angle += speed;
+  speed += (.2 - speed) * .02;
+  requestAnimationFrame(spin);
+}
+
+function render(){
+  const path = location.hash.slice(1);
+  const current = path.split('/')[0];
+  $('nav').innerHTML = Object.entries(NAMES).map(([p, t]) =>
+    `<a href="#${p}" ${p === current ? 'aria-current="page"' : ''}>${t}</a>`).join('');
+  $('main').innerHTML = page(path);
+  const svg = $('#gears');
+  if (svg){
+    svg.innerHTML = `<g id="big">${gear(16, 'var(--ink)')}</g><g id="small">${gear(10, 'var(--accent)')}</g>`;
+    svg.onclick = svg.onpointermove = () => speed = 3;  // fun: hover or tap to rev them up
+  }
+  document.title = SITE.name + (current ? ' | ' + NAMES[current] : '');
+  scrollTo(0, 0);
+}
+
+$('footer').innerHTML = `<span>Drawn by: ${SITE.name}</span><span>Material: coffee</span><span>Scale: 1:1</span>`;
+addEventListener('hashchange', render);
+render();
+spin();
+</script>
+</body>
+</html>
