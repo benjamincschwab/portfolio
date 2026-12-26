@@ -5,27 +5,26 @@
 // To show a photo, upload it to your repo and add:  image: `photo.jpg`
 
 const SITE = {
-  name: `Your Name`,
-  tagline: `Mechanical engineering senior at the University of Illinois Urbana-Champaign`,
+  name: `Benjamin Schwab`,
+  tagline: `Mechanical Engineering senior at the University of Illinois Urbana-Champaign`,
   about: `Write a few sentences here: what you like building, what you're looking for after graduation, and one thing about you outside of class.`,
 
   contact: {
-    email: `you@illinois.edu`,
-    linkedin: `https://www.linkedin.com/in/your-handle`,
-    github: `https://github.com/your-username`,
+    email: `benjamincschwab@gmail.com`,
+    linkedin: `https://www.linkedin.com/in/ben-schwab-3b4141290/`,
   },
 
   // Home page projects. Use the address shown after # on that project's page.
   featured: [
-    `extracurriculars/club-one/project-a`,
+    `extracurriculars/irobotics/project-a`,
     `personal/side-project`,
   ],
 
   extracurriculars: [
     {
-      id: `club-one`,
-      title: `Club name`,
-      summary: `Your role and years involved.`,
+      id: `irobotics`,
+      title: `iRobotics`,
+      summary: `President.`,
       children: [
         {
           id: `project-a`,
