@@ -35,6 +35,10 @@ img{max-width:100%;border:1.5px solid var(--ink)}
 iframe{width:100%;height:80vh;border:1.5px solid var(--ink);margin-top:16px;background:#fff}
 footer{display:flex;flex-wrap:wrap;border:2px solid var(--ink);background:var(--card);margin-bottom:24px}
 footer span{flex:1;padding:8px 14px;border:1px solid var(--ink)}
+.row{display:grid;grid-template-columns:minmax(120px,230px) 1fr;gap:12px;align-items:center;margin:8px 0;line-height:1.3}
+.row small{display:block}
+.track{position:relative;height:18px;border-left:1.5px solid var(--ink);border-right:1.5px solid var(--ink)}
+.track i{position:absolute;top:3px;bottom:3px;background:var(--accent)}
 @media (prefers-reduced-motion:reduce){.item{transition:none}}
 </style>
 </head>
@@ -66,6 +70,13 @@ function find(path){
 const cards = entries => `<div class="list">${entries.map(([x, path]) =>
   `<a class="item" href="#${path}">${x.image ? `<img src="${x.image}" alt="">` : ''}<h3>${x.title}</h3><p>${x.summary || ''}</p></a>`).join('')}</div>`;
 
+// Gantt chart of roles: [role, start year, end year]
+function gantt(rows){
+  const lo = Math.min(...rows.map(r => r[1])), span = Math.max(...rows.map(r => r[2])) - lo;
+  return `<h2>My roles</h2>` + rows.map(([role, a, b]) =>
+    `<div class="row"><div>${role}<small>${a} to ${b}</small></div><div class="track"><i style="left:${(a-lo)/span*100}%;width:${(b-a)/span*100}%"></i></div></div>`).join('');
+}
+
 function page(path){
   if (!path){
     const picks = SITE.featured.map(p => [find(p)?.item, p]).filter(e => e[0]);
@@ -85,6 +96,8 @@ function page(path){
   const crumbs = trail.slice(0, -1).map(([t, p]) => `<a href="#${p}">${t}</a>`).join(' / ');
   return `<p>${crumbs}</p><h1>${trail.at(-1)[0]}</h1>
     ${item ? `<p>${item.summary || ''}</p><p class="text">${item.details || ''}</p>${item.image ? `<img src="${item.image}" alt="${item.title}">` : ''}` : ''}
+    ${item?.links ? `<p>${item.links.map(([t, u]) => `<a class="btn" href="${u}" target="_blank" rel="noopener">${t}</a>`).join(' ')}</p>` : ''}
+    ${item?.timeline ? gantt(item.timeline) + '<h2>Teams and projects</h2>' : ''}
     ${list ? cards(list.map(x => [x, path + '/' + x.id])) : ''}`;
 }
 
