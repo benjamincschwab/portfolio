@@ -7,7 +7,7 @@
 const SITE = {
   name: `Benjamin Schwab`,
   tagline: `Mechanical Engineering senior at the University of Illinois Urbana-Champaign`,
-  about: `Write a few sentences here: what you like building, what you're looking for after graduation, and one thing about you outside of class.`,
+  about: `about.`,
 
   contact: {
     email: `benjamincschwab@gmail.com`,
